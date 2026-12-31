@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Project.Application.Interfaces;
+using Project.Infrastructure.Persistence.Repositories;
 using Project.Infrastructure.Security;
 using Project.Infrastructure.Services;
 
@@ -12,6 +13,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
+        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IEmailService, MailKitEmailService>();
