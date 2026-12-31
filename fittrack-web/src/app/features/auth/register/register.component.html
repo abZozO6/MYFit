@@ -1,0 +1,124 @@
+<main class="auth-shell">
+  <section class="auth-card">
+    <header class="auth-header">
+      <app-brand-logo />
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-subtitle">Start tracking workouts and goals with FitTrack</p>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert" style="margin-bottom: 1.25rem;">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <form class="form-stack" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="register-full-name">Full Name</label>
+        <input
+          id="register-full-name"
+          type="text"
+          class="form-input"
+          [class.is-invalid]="hasFieldError(fullNameControl)"
+          formControlName="fullName"
+          autocomplete="name"
+          placeholder="Jane Doe"
+        />
+        @if (hasFieldError(fullNameControl)) {
+          <p class="field-error">Full name is required.</p>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="register-email">Email</label>
+        <input
+          id="register-email"
+          type="email"
+          class="form-input"
+          [class.is-invalid]="hasFieldError(emailControl)"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+        />
+        @if (hasFieldError(emailControl)) {
+          @if (emailControl.hasError('required')) {
+            <p class="field-error">Email is required.</p>
+          } @else if (emailControl.hasError('email')) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="register-password">Password</label>
+        <div class="input-with-action">
+          <input
+            id="register-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            class="form-input"
+            [class.is-invalid]="hasFieldError(passwordControl)"
+            formControlName="password"
+            autocomplete="new-password"
+            placeholder="At least 8 characters"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          >
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (hasFieldError(passwordControl)) {
+          @if (passwordControl.hasError('required')) {
+            <p class="field-error">Password is required.</p>
+          } @else if (passwordControl.hasError('minlength')) {
+            <p class="field-error">Password must be at least 8 characters.</p>
+          }
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="register-confirm-password">Confirm Password</label>
+        <div class="input-with-action">
+          <input
+            id="register-confirm-password"
+            [type]="showConfirmPassword() ? 'text' : 'password'"
+            class="form-input"
+            [class.is-invalid]="hasFieldError(confirmPasswordControl) || hasPasswordMismatchError()"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+            placeholder="Re-enter your password"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="toggleConfirmPasswordVisibility()"
+            [attr.aria-label]="showConfirmPassword() ? 'Hide confirm password' : 'Show confirm password'"
+          >
+            {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (hasFieldError(confirmPasswordControl)) {
+          <p class="field-error">Confirm password is required.</p>
+        } @else if (hasPasswordMismatchError()) {
+          <p class="field-error">Passwords do not match.</p>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="isLoading()">
+        @if (isLoading()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span>Creating account...</span>
+        } @else {
+          <span>Create Account</span>
+        }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a routerLink="/login">Log in</a>
+    </p>
+  </section>
+</main>

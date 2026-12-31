@@ -1,0 +1,86 @@
+<main class="auth-shell">
+  <section class="auth-card">
+    <header class="auth-header">
+      <app-brand-logo />
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-subtitle">Sign in to access your FitTrack dashboard</p>
+    </header>
+
+    @if (successMessage()) {
+      <div class="alert alert-success" role="status" style="margin-bottom: 1.25rem;">
+        {{ successMessage() }}
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert" style="margin-bottom: 1.25rem;">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <form class="form-stack" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email</label>
+        <input
+          id="login-email"
+          type="email"
+          class="form-input"
+          [class.is-invalid]="hasFieldError(emailControl)"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+        />
+        @if (hasFieldError(emailControl)) {
+          @if (emailControl.hasError('required')) {
+            <p class="field-error">Email is required.</p>
+          } @else if (emailControl.hasError('email')) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <div class="input-with-action">
+          <input
+            id="login-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            class="form-input"
+            [class.is-invalid]="hasFieldError(passwordControl)"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          >
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (hasFieldError(passwordControl)) {
+          <p class="field-error">Password is required.</p>
+        }
+      </div>
+
+      <div class="auth-row">
+        <a routerLink="/forgot-password">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="isLoading()">
+        @if (isLoading()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span>Signing in...</span>
+        } @else {
+          <span>Sign In</span>
+        }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Don’t have an account? <a routerLink="/register">Register</a>
+    </p>
+  </section>
+</main>
