@@ -1,0 +1,214 @@
+<div class="dashboard-page">
+  <header class="dashboard-navbar">
+    <div class="container navbar-inner">
+      <app-brand-logo size="sm" />
+
+      <div class="navbar-actions">
+        @if (dashboardData(); as data) {
+          <span class="welcome-text" data-testid="welcome-user">
+            Welcome, {{ data.fullName }}
+          </span>
+        }
+        <button
+          type="button"
+          class="btn btn-secondary logout-btn"
+          (click)="logout()"
+          [disabled]="isLoggingOut()"
+          data-testid="logout-button"
+        >
+          @if (isLoggingOut()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span>Logging out...</span>
+          } @else {
+            <span>Logout</span>
+          }
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container dashboard-main">
+    @if (isLoading()) {
+      <section class="loading-state" aria-label="Loading dashboard" data-testid="dashboard-loading">
+        <div class="skeleton-grid">
+          <div class="surface-card skeleton-card"></div>
+          <div class="surface-card skeleton-card"></div>
+          <div class="surface-card skeleton-card"></div>
+          <div class="surface-card skeleton-card"></div>
+        </div>
+        <div class="loading-indicator">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span>Loading your fitness overview...</span>
+        </div>
+      </section>
+    } @else if (errorMessage()) {
+      <section class="surface-card error-panel" role="alert" data-testid="dashboard-error">
+        <div class="alert alert-error" style="margin-bottom: 1rem;">
+          {{ errorMessage() }}
+        </div>
+        <button type="button" class="btn btn-primary retry-btn" (click)="loadDashboard()">
+          Retry
+        </button>
+      </section>
+    } @else if (dashboardData(); as data) {
+      <section class="section-block" aria-labelledby="daily-activity-heading" data-testid="section-daily-activity">
+        <div class="section-header">
+          <h1 id="daily-activity-heading" class="section-title">Daily Activity</h1>
+          <span class="section-meta">Today's summary</span>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="surface-card kpi-card">
+            <span class="kpi-label">Steps</span>
+            <strong class="kpi-value">{{ data.dailyActivity.steps.toLocaleString() }}</strong>
+            <span class="kpi-hint">Steps walked today</span>
+          </article>
+
+          <article class="surface-card kpi-card">
+            <span class="kpi-label">Calories Burned</span>
+            <strong class="kpi-value">{{ data.dailyActivity.caloriesBurned }} kcal</strong>
+            <span class="kpi-hint">Active energy output</span>
+          </article>
+
+          <article class="surface-card kpi-card">
+            <span class="kpi-label">Active Minutes</span>
+            <strong class="kpi-value">{{ data.dailyActivity.activeMinutes }} min</strong>
+            <span class="kpi-hint">Moderate &amp; vigorous zones</span>
+          </article>
+
+          <article class="surface-card kpi-card">
+            <div class="goal-header">
+              <span class="kpi-label">Daily Goal</span>
+              <strong class="goal-percent">{{ data.dailyActivity.dailyGoalPercent }}%</strong>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              [attr.aria-valuenow]="goalProgressPercent()"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div class="progress-fill" [style.width.%]="goalProgressPercent()"></div>
+            </div>
+            <span class="kpi-hint">Target completion</span>
+          </article>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="surface-card section-card" aria-labelledby="weight-tracking-heading" data-testid="section-weight-tracking">
+          <div class="section-header">
+            <h2 id="weight-tracking-heading" class="section-title-sm">Weight Tracking</h2>
+            <span class="delta-pill">
+              {{ weightDeltaKg() > 0 ? '+' + weightDeltaKg() : weightDeltaKg() }} kg to goal
+            </span>
+          </div>
+
+          <div class="weight-summary">
+            <div class="weight-metric">
+              <span class="kpi-label">Current Weight</span>
+              <strong class="weight-value">{{ data.weightTracking.currentWeightKg }} kg</strong>
+            </div>
+            <div class="weight-metric">
+              <span class="kpi-label">Target Weight</span>
+              <strong class="weight-value target">{{ data.weightTracking.targetWeightKg }} kg</strong>
+            </div>
+          </div>
+
+          @if (chartPoints().length > 0) {
+            <div class="chart-wrapper">
+              <svg
+                class="weight-chart"
+                viewBox="0 0 460 180"
+                role="img"
+                aria-label="Weight progress chart"
+              >
+                <defs>
+                  <linearGradient id="weightAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.35" />
+                    <stop offset="100%" stop-color="#06B6D4" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+
+                <line x1="40" y1="24" x2="440" y2="24" class="chart-grid-line" />
+                <line x1="40" y1="88" x2="440" y2="88" class="chart-grid-line" />
+                <line x1="40" y1="152" x2="440" y2="152" class="chart-grid-line" />
+
+                <polygon [attr.points]="chartAreaPoints()" fill="url(#weightAreaGradient)" />
+                <polyline
+                  [attr.points]="chartLinePoints()"
+                  fill="none"
+                  stroke="#06B6D4"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+
+                @for (point of chartPoints(); track point.date) {
+                  <circle [attr.cx]="point.x" [attr.cy]="point.y" r="4.5" class="chart-dot" />
+                  <text [attr.x]="point.x" [attr.y]="point.y - 10" text-anchor="middle" class="chart-value-label">
+                    {{ point.weightKg }}
+                  </text>
+                  <text [attr.x]="point.x" y="170" text-anchor="middle" class="chart-date-label">
+                    {{ point.date.slice(5) }}
+                  </text>
+                }
+              </svg>
+            </div>
+          }
+        </section>
+
+        <section class="surface-card section-card" aria-labelledby="workout-plans-heading" data-testid="section-workout-plans">
+          <div class="section-header">
+            <h2 id="workout-plans-heading" class="section-title-sm">Workout Plans</h2>
+            <span class="section-meta">{{ data.workoutPlans.length }} scheduled</span>
+          </div>
+
+          <ul class="plan-list">
+            @for (plan of data.workoutPlans; track plan.id) {
+              <li class="plan-item">
+                <div class="plan-info">
+                  <strong class="plan-title">{{ plan.title }}</strong>
+                  <span class="plan-meta">{{ plan.focusArea }} • {{ plan.durationMinutes }} min</span>
+                </div>
+                <span class="status-badge" [class.is-completed]="plan.completed">
+                  {{ plan.completed ? 'Completed' : 'Planned' }}
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <section class="surface-card section-card" aria-labelledby="exercise-history-heading" data-testid="section-exercise-history">
+        <div class="section-header">
+          <h2 id="exercise-history-heading" class="section-title-sm">Exercise History</h2>
+          <span class="section-meta">Recent sessions</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Exercise</th>
+                <th>Duration</th>
+                <th>Calories</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of data.exerciseHistory; track item.date + item.exerciseName) {
+                <tr>
+                  <td>{{ item.date }}</td>
+                  <td class="exercise-name">{{ item.exerciseName }}</td>
+                  <td>{{ item.durationMinutes }} min</td>
+                  <td class="calories-cell">{{ item.caloriesBurned }} kcal</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  </main>
+</div>
