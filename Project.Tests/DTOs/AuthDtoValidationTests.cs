@@ -109,4 +109,47 @@ public class AuthDtoValidationTests
 
         Assert.Empty(results);
     }
+
+    [Fact]
+    public void ForgotPasswordRequestDto_InvalidEmail_FailsValidation()
+    {
+        var dto = new ForgotPasswordRequestDto
+        {
+            Email = "not-an-email"
+        };
+
+        var results = ValidateModel(dto);
+
+        Assert.Contains(results, r => r.MemberNames.Contains(nameof(ForgotPasswordRequestDto.Email)));
+    }
+
+    [Fact]
+    public void ResetPasswordRequestDto_MismatchedConfirmPassword_FailsValidation()
+    {
+        var dto = new ResetPasswordRequestDto
+        {
+            Token = "reset-token",
+            NewPassword = "NewPassword123!",
+            ConfirmPassword = "DifferentPassword123!"
+        };
+
+        var results = ValidateModel(dto);
+
+        Assert.Contains(results, r => r.MemberNames.Contains(nameof(ResetPasswordRequestDto.ConfirmPassword)));
+    }
+
+    [Fact]
+    public void ResetPasswordRequestDto_ShortNewPassword_FailsValidation()
+    {
+        var dto = new ResetPasswordRequestDto
+        {
+            Token = "reset-token",
+            NewPassword = "short",
+            ConfirmPassword = "short"
+        };
+
+        var results = ValidateModel(dto);
+
+        Assert.Contains(results, r => r.MemberNames.Contains(nameof(ResetPasswordRequestDto.NewPassword)));
+    }
 }

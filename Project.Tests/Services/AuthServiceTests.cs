@@ -10,16 +10,20 @@ namespace Project.Tests.Services;
 public class AuthServiceTests
 {
     private readonly Mock<IUserRepository> _userRepositoryMock = new();
+    private readonly Mock<IPasswordResetTokenRepository> _passwordResetTokenRepositoryMock = new();
     private readonly Mock<IPasswordHasher> _passwordHasherMock = new();
     private readonly Mock<ITokenService> _tokenServiceMock = new();
+    private readonly Mock<IEmailService> _emailServiceMock = new();
     private readonly AuthService _authService;
 
     public AuthServiceTests()
     {
         _authService = new AuthService(
             _userRepositoryMock.Object,
+            _passwordResetTokenRepositoryMock.Object,
             _passwordHasherMock.Object,
-            _tokenServiceMock.Object);
+            _tokenServiceMock.Object,
+            _emailServiceMock.Object);
     }
 
     [Fact]

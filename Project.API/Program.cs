@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Project.API.Middleware;
 using Project.Application.Interfaces;
+using Project.Application.Options;
 using Project.Application.Services;
 using Project.Infrastructure;
 using Project.Infrastructure.Persistence;
@@ -15,6 +16,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddInfrastructure();
+builder.Services.AddSingleton(new AuthSettings
+{
+    FrontendUrl = builder.Configuration["FrontendUrl"] ?? "http://localhost:3000"
+});
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 var jwtKey = builder.Configuration["Jwt:Key"]

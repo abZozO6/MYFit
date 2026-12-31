@@ -22,6 +22,10 @@ public class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
+        catch (BadRequestException ex)
+        {
+            await WriteErrorResponseAsync(context, HttpStatusCode.BadRequest, ex.Message);
+        }
         catch (ConflictException ex)
         {
             await WriteErrorResponseAsync(context, HttpStatusCode.Conflict, ex.Message);
