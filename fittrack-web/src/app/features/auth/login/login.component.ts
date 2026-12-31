@@ -30,9 +30,15 @@ export class LoginComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    const stateMessage = (history.state as { successMessage?: string } | undefined)?.successMessage;
+    if (typeof stateMessage === 'string' && stateMessage.length > 0) {
+      this.successMessage.set(stateMessage);
+      return;
+    }
+
     const queryParams = this.route.snapshot.queryParamMap;
     if (queryParams.get('reset') === 'true') {
-      this.successMessage.set('Password reset successful. Sign in with your new password.');
+      this.successMessage.set('Password reset successful. Please log in with your new password.');
     } else if (queryParams.get('registered') === 'true') {
       this.successMessage.set('Account created successfully. Please sign in.');
     }
